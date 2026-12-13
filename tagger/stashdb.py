@@ -21,9 +21,12 @@ import urllib.request
 
 MAX_PER_PAGE = 100
 
-#: Identify the tool honestly. A stash-box instance behind Cloudflare may reject
-#: urllib's default User-Agent with a 403 that reads like an auth failure.
-USER_AGENT = "stashdb-pronoisseur-tagger/0.1"
+#: Identify the tool honestly, as StashDB's rules for API access require, with
+#: the project's address so an admin reading the header can find who runs it.
+#: A stash-box instance behind Cloudflare may also reject urllib's default
+#: User-Agent with a 403 that reads like an auth failure.
+USER_AGENT = ("stashdb-pronoisseur-tagger/0.2 "
+              "(+https://github.com/dirty-ninja/stashdb-pronoisseur-tagger)")
 
 
 class StashDBError(Exception):

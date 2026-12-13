@@ -91,7 +91,7 @@ To Pronoisseur, for each video you write:
 
 StashDB's admins publish [rules for API access](https://discourse.stashapp.cc/t/rules-for-api-access/21336) that apply to every application other than Stash, and breaking one costs the account its access. The tool keeps to them:
 
-- It names itself in the `User-Agent` header of every request.
+- It names itself in the `User-Agent` header of every request, with a link back to this repository: `stashdb-pronoisseur-tagger/0.2 (+https://github.com/dirty-ninja/stashdb-pronoisseur-tagger)`.
 - It sends at most 60 requests a minute: one a second. `request_interval_seconds` in `config.json` can make it slower, never faster.
 - It never uses scene search. Scenes are found by fingerprint, by id, or with a scene query.
 - StashDB data may not be used commercially. The tool is for tagging your own library.

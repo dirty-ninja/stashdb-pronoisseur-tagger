@@ -132,10 +132,48 @@ class TestPacing(unittest.TestCase):
 
 
 class TestUserAgent(unittest.TestCase):
+    REPO = "https://github.com/dirty-ninja/stashdb-pronoisseur-tagger"
+
     def test_user_agent_names_the_tool(self):
         from tagger import stashdb
         self.assertTrue(stashdb.USER_AGENT.startswith("stashdb-pronoisseur-tagger/"))
         self.assertNotIn("Mozilla", stashdb.USER_AGENT)
+
+    def test_user_agent_says_where_to_find_the_tool(self):
+        # StashDB's admins see the header, not the README: it carries the
+        # project's address so they can reach whoever runs it.
+        from tagger import stashdb
+        self.assertIn("(+%s)" % self.REPO, stashdb.USER_AGENT)
+
+    def test_every_request_sends_it(self):
+        import http.server
+        import threading
+
+        seen = {}
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen.update(self.headers.items())
+                self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                body = b'{"data": {"x": 1}}'
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        client = StashDB("http://127.0.0.1:%d/graphql" % server.server_port,
+                         "fake-key", interval=0)
+        client.execute("query { x }", {})
+        from tagger import stashdb
+        self.assertEqual(seen.get("User-Agent"), stashdb.USER_AGENT)
 
 
 class TestUnsendableKey(unittest.TestCase):

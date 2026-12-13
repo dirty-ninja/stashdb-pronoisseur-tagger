@@ -330,6 +330,10 @@ class ReadmeRulesAndLicenceTest(unittest.TestCase):
                        "commercial"):
             self.assertIn(needle, rules)
 
+    def test_the_readme_quotes_the_user_agent_the_code_sends(self):
+        from tagger import stashdb
+        self.assertIn("`%s`" % stashdb.USER_AGENT, self._read("README.md"))
+
     def test_the_code_is_mit_licensed(self):
         licence = self._read("LICENSE")
         self.assertTrue(licence.startswith("MIT License"))
