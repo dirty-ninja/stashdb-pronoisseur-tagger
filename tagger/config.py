@@ -14,8 +14,10 @@ DEFAULT_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 
 #: Seconds between StashDB requests. StashDB's rules for API access allow 60
 #: requests a minute and cut off any application that goes faster, so a
-#: config can slow the tool down but never take it below this.
-MIN_REQUEST_INTERVAL = 1.0
+#: config can slow the tool down but never take it below this. It sits a tenth
+#: above one second, about 54 a minute: each request opens its own connection,
+#: and requests paced exactly a second apart can arrive 61 to a minute.
+MIN_REQUEST_INTERVAL = 1.1
 
 
 class ConfigError(Exception):

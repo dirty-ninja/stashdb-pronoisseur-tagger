@@ -19,6 +19,8 @@ import time
 import urllib.error
 import urllib.request
 
+from .config import MIN_REQUEST_INTERVAL
+
 MAX_PER_PAGE = 100
 
 #: Identify the tool honestly, as StashDB's rules for API access require, with
@@ -39,7 +41,8 @@ class StashDBError(Exception):
 
 class StashDB:
     #: ``config.MIN_REQUEST_INTERVAL``: StashDB allows 60 requests a minute.
-    def __init__(self, endpoint, api_key, interval=1.0, transport=None, timeout=30):
+    def __init__(self, endpoint, api_key, interval=MIN_REQUEST_INTERVAL,
+                 transport=None, timeout=30):
         self.endpoint = endpoint
         self.api_key = api_key
         self.interval = interval

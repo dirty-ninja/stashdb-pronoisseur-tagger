@@ -59,16 +59,28 @@ class TestConfig(unittest.TestCase):
 
     def test_interval_below_the_floor_is_raised(self):
         cfg = config.load(None, env={"TAGGER_REQUEST_INTERVAL_SECONDS": "0.01"})
-        self.assertEqual(cfg["request_interval_seconds"], 1.0)
+        self.assertEqual(cfg["request_interval_seconds"], config.MIN_REQUEST_INTERVAL)
 
     def test_the_floor_and_default_keep_to_stashdbs_60_requests_a_minute(self):
         # StashDB's rules for API access: "Please observe a rate limit of 60
-        # req/minute." Breaking them loses the account its access.
-        self.assertGreaterEqual(config.MIN_REQUEST_INTERVAL, 1.0)
+        # req/minute." Breaking them loses the account its access. The floor
+        # sits above a second, not on it: requests paced exactly 1.0 s apart can
+        # arrive 61 to a minute once connection set-up times vary.
+        self.assertGreater(config.MIN_REQUEST_INTERVAL, 1.0)
+        self.assertLessEqual(60 / config.MIN_REQUEST_INTERVAL, 55)
         self.assertEqual(config.DEFAULTS["request_interval_seconds"],
                          config.MIN_REQUEST_INTERVAL)
         cfg = config.load(None, env={"TAGGER_REQUEST_INTERVAL_SECONDS": "0.34"})
         self.assertEqual(cfg["request_interval_seconds"], config.MIN_REQUEST_INTERVAL)
+
+    def test_the_example_config_does_not_promise_a_faster_pace(self):
+        # Copied as config.json by a new user; a value below the floor would be
+        # raised silently and read as though the tool ran faster.
+        example = os.path.join(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))), "config.example.json")
+        with open(example, encoding="utf-8") as fh:
+            interval = json.load(fh)["request_interval_seconds"]
+        self.assertGreaterEqual(interval, config.MIN_REQUEST_INTERVAL)
 
     def test_invalid_json_names_the_file(self):
         path = self._write("{not json")
